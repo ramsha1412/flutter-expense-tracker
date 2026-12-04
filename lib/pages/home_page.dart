@@ -1,0 +1,149 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:expense_tracker/components/colors.dart';
+
+void main() {
+  runApp(HomePage());
+}
+
+class HomePage extends StatefulWidget {
+  HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final TextEditingController _expenseController = TextEditingController();
+
+  final TextEditingController _amountController = TextEditingController();
+
+  final List<String> _expenses = ["Food", "Shopping", "Rent"];
+
+  final List<double> _amount = [2000, 4000, 8000];
+
+  @override
+  void dispose() {
+    _expenseController.dispose();
+    _amountController.dispose();
+    super.dispose();
+  }
+  Widget build(BuildContext context) {
+    return Scaffold(
+        backgroundColor: Colors.grey[200],
+        appBar: AppBar(
+            centerTitle: true,
+            title: Text('Expense Tacker', style: TextStyle(color: primaryColor, fontSize: 24),)
+        ),
+        body: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: ListView.builder(itemCount: _expenses.length, itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.all(25.0),
+                        child: Card(
+                          color: primaryColor,
+                          child: ListTile(
+                              title: Text(_expenses[index], style: TextStyle(color: Colors.white, fontSize: 18,),),
+                              subtitle: Text('₹ ${_amount[index]}', style: TextStyle(color: Colors.white, fontSize: 15,)),
+                          ),
+                        ),
+                      );
+                    },),
+                  ),
+                ),
+                
+            ],
+        ),
+        floatingActionButton: FloatingActionButton(
+            backgroundColor: Colors.white,
+            foregroundColor: primaryColor,
+             onPressed: (){
+                showDialog(context: context, builder: (context) {
+                  return AlertDialog(
+                    backgroundColor: Colors.white,
+                    title: Text('Add expense', style: TextStyle(color: primaryColor),),
+                    
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                        children: [
+                           const SizedBox(height: 25,),
+                            //input for expense name
+                            TextField(
+                                controller: _expenseController,
+                                keyboardType: TextInputType.text,
+                                decoration: InputDecoration(
+                                    labelText: 'Expense:',
+                                    hintText: 'Add Expense',
+                                    enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(15),
+                                        borderSide: BorderSide(color: Colors.grey.shade400)
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(15),
+                                        borderSide: BorderSide(color: primaryColor)
+                                    )
+                                ),
+                            ),
+                            const SizedBox(height: 25,),
+                            //input for amount
+                            TextField(
+                                controller: _amountController,
+                                 keyboardType: TextInputType.number,
+                                 decoration: InputDecoration(
+                                    labelText: 'Amount:',
+                                    hintText: 'Add Amount',
+                                    suffix: Icon(Icons.currency_rupee),
+                                    enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(15),
+                                        borderSide: BorderSide(color: Colors.grey.shade400)
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(15),
+                                        borderSide: BorderSide(color: primaryColor)
+                                    )
+                                ),
+                            ),
+                            const SizedBox(height: 25,)
+                        ],
+                    ),
+                    
+                    actions: [
+                        Padding(
+                          padding: const EdgeInsets.all(25.0),
+                          
+                          child: TextButton(
+                              style: TextButton.styleFrom(
+                                  backgroundColor: primaryColor,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15)
+                                  )
+                              ),
+                              onPressed: (){
+                                setState(() {
+                                  String expenseName = _expenseController.text;
+                                  double? amount = double.tryParse(_amountController.text);
+                                  if(amount != null && expenseName.isNotEmpty){
+                                    _amount.insert(0, amount);
+                                    _expenses.insert(0, expenseName);
+                                      }
+                                   });
+                                  Navigator.pop(context);
+                                  _expenseController.clear();
+                                  _amountController.clear();
+                                  
+                              }, 
+                              child: Text('Add', style: TextStyle(color: Colors.white, fontSize: 18),)),
+                        )
+                    ],
+                  );
+                },);
+             },
+             child: Icon(Icons.add),
+             )
+    );
+  }
+}
