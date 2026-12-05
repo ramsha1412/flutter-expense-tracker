@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:expense_tracker/components/colors.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
-void main() {
-  runApp(HomePage());
-}
 
 class HomePage extends StatefulWidget {
   HomePage({super.key});
@@ -13,20 +11,20 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final myBox = Hive.box('myBox');
+
   final TextEditingController _expenseController = TextEditingController();
 
   final TextEditingController _amountController = TextEditingController();
-
-  final List<String> _expenses = ["Food", "Shopping", "Rent"];
-
-  final List<double> _amount = [2000, 4000, 8000];
-
-  @override
+  
+                                
+@override 
   void dispose() {
     _expenseController.dispose();
     _amountController.dispose();
     super.dispose();
   }
+ 
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.grey[200],
@@ -41,14 +39,24 @@ class _HomePageState extends State<HomePage> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: ListView.builder(itemCount: _expenses.length, itemBuilder: (context, index) {
+                    child: ListView.builder(itemCount: myBox.length, itemBuilder: (context, index) {
+                      final item = myBox.getAt(index) as Map;
+                              
                       return Padding(
                         padding: const EdgeInsets.all(25.0),
                         child: Card(
+                          
                           color: primaryColor,
                           child: ListTile(
-                              title: Text(_expenses[index], style: TextStyle(color: Colors.white, fontSize: 18,),),
-                              subtitle: Text('₹ ${_amount[index]}', style: TextStyle(color: Colors.white, fontSize: 15,)),
+                            
+                            title: Text(item['title'].toString(), style: TextStyle(color: Colors.white, fontSize: 18,),),
+                            subtitle: Text('₹ ${item['amount'][index]}', style: TextStyle(color: Colors.white, fontSize: 15,)),
+                            trailing: Icon(Icons.delete), 
+                              onTap: () {
+                                setState(() {
+                                   myBox.deleteAt(index);
+                                 });
+                               }, 
                           ),
                         ),
                       );
@@ -59,8 +67,8 @@ class _HomePageState extends State<HomePage> {
             ],
         ),
         floatingActionButton: FloatingActionButton(
-            backgroundColor: Colors.white,
-            foregroundColor: primaryColor,
+            backgroundColor: primaryColor,
+            foregroundColor: Colors.white,
              onPressed: (){
                 showDialog(context: context, builder: (context) {
                   return AlertDialog(
@@ -126,9 +134,14 @@ class _HomePageState extends State<HomePage> {
                                 setState(() {
                                   String expenseName = _expenseController.text;
                                   double? amount = double.tryParse(_amountController.text);
+      
                                   if(amount != null && expenseName.isNotEmpty){
-                                    _amount.insert(0, amount);
-                                    _expenses.insert(0, expenseName);
+                                    myBox.add({
+                                      'title': expenseName,
+                                      'amount': amount,
+                                      'date': DateTime.now.toString().split('')[0],
+                                     }
+                                    );
                                       }
                                    });
                                   Navigator.pop(context);
