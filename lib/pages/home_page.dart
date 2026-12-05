@@ -50,13 +50,15 @@ class _HomePageState extends State<HomePage> {
                           child: ListTile(
                             
                             title: Text(item['title'].toString(), style: TextStyle(color: Colors.white, fontSize: 18,),),
-                            subtitle: Text('₹ ${item['amount'][index]}', style: TextStyle(color: Colors.white, fontSize: 15,)),
-                            trailing: Icon(Icons.delete), 
-                              onTap: () {
+                            subtitle: Text('₹ ${item['amount']}', style: TextStyle(color: Colors.white, fontSize: 15,)),
+                            trailing: IconButton(
+                              icon: Icon(Icons.delete, color: Colors.white),
+                              onPressed: () {
                                 setState(() {
                                    myBox.deleteAt(index);
                                  });
                                }, 
+                              ), 
                           ),
                         ),
                       );
@@ -139,7 +141,7 @@ class _HomePageState extends State<HomePage> {
                                     myBox.add({
                                       'title': expenseName,
                                       'amount': amount,
-                                      'date': DateTime.now.toString().split('')[0],
+                                      'date': DateTime.now().toString().split(' ')[0],
                                      }
                                     );
                                       }
